@@ -9,8 +9,10 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from PySide6.QtCore import QPoint, Qt, QTimer
-from PySide6.QtGui import QAction, QColor, QFont, QIcon, QPainter, QPixmap
+import math
+
+from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, QTimer
+from PySide6.QtGui import QAction, QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QListWidget,
                                QListWidgetItem, QMainWindow, QMessageBox, QPushButton, QScrollArea, QVBoxLayout, QWidget)
 
@@ -253,7 +255,7 @@ class Grid(QWidget):
         self.relayout()
 
     def relayout(self):
-        cols = max(1, min(4, (self.width() + 16) // (200 + 16)))
+        cols = max(1, min(5, (self.width() + 16) // (190 + 16)))
         if cols == self.cols:
             return
         self.cols = cols
@@ -262,13 +264,89 @@ class Grid(QWidget):
         for i, t in enumerate(self.tiles):
             self.g.addWidget(t, i // cols, i % cols)
             t.show()
-        for c in range(4):
+        for c in range(5):
             self.g.setColumnStretch(c, 1 if c < cols else 0)
         self.g.setRowStretch(len(self.tiles) // cols + 1, 1)
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self.relayout()
+
+
+NIGHT, PLUM, WINE = "#1D1548", "#4A1F6E", "#8A2150"
+PINK, AMBER = "#FF6F8E", "#FFB05A"
+
+
+class HorizonHeader(QWidget):
+    """the Studio header background: the installer's animated horizon (dusk sky, a slowly moving sun, soft waves)"""
+
+    def __init__(self, height=46, parent=None):
+        super().__init__(parent)
+        self.setFixedHeight(height)
+        self.t = 0.0
+        self.timer = QTimer(self, interval=33, timeout=self._tick)
+        self.timer.start()
+
+    def _tick(self):
+        self.t += 0.033
+        self.update()
+
+    def paintEvent(self, _):
+        w, h, t = self.width(), self.height(), self.t
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        sky = QLinearGradient(0, 0, 0, h)
+        sky.setColorAt(0, QColor(NIGHT))
+        sky.setColorAt(0.55, QColor(PLUM))
+        sky.setColorAt(1, QColor(WINE))
+        p.fillRect(self.rect(), sky)
+        horizon = h * 0.8          # low, under the title and subtitle
+        # the sun slowly travels across and gently rises and sets
+        sx = (0.12 + 0.76 * (0.5 - 0.5 * math.cos(t * 0.35))) * w
+        sy = horizon - 4 - 7 * math.sin(t * 0.7)
+        glow = QRadialGradient(QPointF(sx, sy), h * 0.9)
+        glow.setColorAt(0, QColor(255, 176, 90, 150))
+        glow.setColorAt(0.4, QColor(255, 111, 142, 60))
+        glow.setColorAt(1, QColor(255, 111, 142, 0))
+        p.fillRect(self.rect(), glow)
+        p.save()
+        p.setClipRect(QRectF(0, 0, w, horizon))
+        sun = QLinearGradient(0, sy - 13, 0, sy + 13)
+        sun.setColorAt(0, QColor(AMBER))
+        sun.setColorAt(1, QColor(PINK))
+        p.setPen(Qt.NoPen)
+        p.setBrush(sun)
+        p.drawEllipse(QPointF(sx, sy), 13, 13)
+        p.restore()
+        # a few stars
+        p.setPen(Qt.NoPen)
+        for i in range(14):
+            x = (i * 97.3 % 1) * w if False else ((i * 61) % 400) / 400 * w
+            y = ((i * 37) % 23) / 23 * horizon * 0.7 + 3
+            a = int(70 + 60 * math.sin(t * 1.3 + i))
+            p.setBrush(QColor(255, 255, 255, max(0, a)))
+            p.drawEllipse(QPointF(x, y), 1.0, 1.0)
+        # the water below the horizon, with moving light lines
+        water = QLinearGradient(0, horizon, 0, h)
+        water.setColorAt(0, QColor(110, 30, 90))
+        water.setColorAt(1, QColor(NIGHT))
+        p.fillRect(QRectF(0, horizon, w, h - horizon), water)
+        p.setPen(QPen(QColor(255, 190, 130, 210), 1.4))
+        p.drawLine(QPointF(0, horizon), QPointF(w, horizon))
+        for k in range(3):
+            y = horizon + 4 + k * 4.2
+            path = QPainterPath()
+            path.moveTo(0, y)
+            for x in range(0, w + 8, 8):
+                path.lineTo(x, y + 1.2 * math.sin(x / 26.0 + t * (1.4 + k * 0.5) + k))
+            p.setPen(QPen(QColor(255, 160, 120, 90 - k * 25), 1.0))
+            p.drawPath(path)
+        # the reflection of the sun on the water
+        p.setPen(Qt.NoPen)
+        for k in range(4):
+            rw = 18 - k * 4 + 2 * math.sin(t * 2 + k)
+            p.setBrush(QColor(255, 180, 110, 120 - k * 25))
+            p.drawRoundedRect(QRectF(sx - rw / 2, horizon + 3 + k * 3.5, rw, 1.6), 1, 1)
 
 
 class Main(QMainWindow):
@@ -285,6 +363,8 @@ class Main(QMainWindow):
         fm = mb.addMenu("File")
         a = QAction("Open file ...", self, shortcut="Ctrl+O", triggered=self.open_file)
         fm.addAction(a)
+        self.recent_menu = fm.addMenu("Open recent")
+        self.recent_menu.aboutToShow.connect(self.fill_recent)
         fm.addSeparator()
         fm.addAction(QAction("Install, repair or remove programs ...", self, triggered=self.open_installer))
         fm.addSeparator()
@@ -309,35 +389,16 @@ class Main(QMainWindow):
         sc.setStyleSheet("QScrollArea{background:transparent;} QScrollArea > QWidget > QWidget{background:transparent;}")
         sc.setWidget(self.grid)
         left.addWidget(sc, 1)
-        h.addLayout(left, 3)
+        h.addLayout(left, 1)
 
-        right = QFrame()
-        right.setObjectName("recent")
-        right.setStyleSheet("#recent{background:white; border:1px solid #DDD3E9; border-radius:12px;}")
-        rv = QVBoxLayout(right)
-        rv.setContentsMargins(16, 14, 16, 10)
-        top = QHBoxLayout()
-        rt = QLabel("Recent files")
-        rt.setStyleSheet("font-size:15px; font-weight:700; color:#1B1040;")
-        top.addWidget(rt, 1)
-        ob = QPushButton("Open file ...")
-        ob.clicked.connect(self.open_file)
-        top.addWidget(ob)
-        rv.addLayout(top)
-        self.recent = QListWidget()
-        self.recent.setFrameShape(QFrame.NoFrame)
-        self.recent.setStyleSheet("QListWidget{background:white; color:#1B1040;} QMenu{background:white; color:#1B1040;} QListWidget::item{padding:8px 4px; border-bottom:1px solid #EAE3F2;} QListWidget::item:selected{background:#E8DBF3;color:#1B1040;}")
-        self.recent.itemActivated.connect(self.open_recent)
-        self.recent.itemDoubleClicked.connect(self.open_recent)
-        rv.addWidget(self.recent, 1)
-        self.empty = QLabel("Files you open with Digonto programs show up here.")
-        self.empty.setWordWrap(True)
-        self.empty.setStyleSheet("color:#65596E; font-size:12px;")
-        rv.addWidget(self.empty)
-        h.addWidget(right, 1)
 
         hd = ui.make_header(APP_NAME, "All your Digonto programs in one place", self.icon, self.about, slim=False)
-        ui.wrap_with_header(self, hd, body)
+        hd.setStyleSheet("#header { background: transparent; }")
+        top = HorizonHeader(84)                      # the moving sun of the installer behind the header
+        tl = QVBoxLayout(top)
+        tl.setContentsMargins(0, 0, 0, 0)
+        tl.addWidget(hd)
+        ui.wrap_with_header(self, top, body)
         self.timer = QTimer(self, interval=2000, timeout=self.tick)
         self.timer.start()
         self.refresh()
@@ -361,26 +422,24 @@ class Main(QMainWindow):
             before = t.chip.text()
             t.refresh()
             changed |= before != t.chip.text()
-        if len(load_recent()) != self.recent.count():
-            self.fill_recent()
 
     def refresh(self):
         self.grid.set_tiles([Tile(self, p) for p in PROGRAMS])
-        self.fill_recent()
         n = sum(is_installed(p[0]) for p in PROGRAMS)
         self.statusBar().showMessage(f"{n} of {len(PROGRAMS)} programs installed")
 
     def fill_recent(self):
-        self.recent.clear()
+        """File > Open recent: the files you opened with Digonto programs"""
+        m = self.recent_menu
+        m.clear()
         items = load_recent()
-        for r in items:
+        for r in items[:15]:
             name = BY_SLUG.get(r["app"], (0, r["app"]))[1]
-            it = QListWidgetItem(f"{os.path.basename(r['path'])}\n{name}  -  {ago(r['time'])}")
-            it.setData(Qt.UserRole, r)
-            it.setToolTip(r["path"])
-            it.setIcon(QIcon(family_icon(r["app"], 32)))
-            self.recent.addItem(it)
-        self.empty.setVisible(not items)
+            act = m.addAction(QIcon(family_icon(r["app"], 32)), f"{os.path.basename(r['path'])}   ({name}, {ago(r['time'])})")
+            act.setToolTip(r["path"])
+            act.triggered.connect(lambda _=False, r=r: self.open_recent(r))
+        if not items:
+            m.addAction("No recent files yet").setEnabled(False)
 
     # ---- install / uninstall one program from its tile (opens the Digonto installer window for that program)
     def setup_running(self):
@@ -497,10 +556,11 @@ class Main(QMainWindow):
             return
         if self.open_program(slug, [path]):
             add_recent(slug, path)
-            self.fill_recent()
 
-    def open_recent(self, item):
-        r = item.data(Qt.UserRole)
+    def open_recent(self, r):
+        if not os.path.exists(r["path"]):
+            QMessageBox.information(self, APP_NAME, f"This file is not there any more:\n{r['path']}")
+            return
         if os.path.exists(r["path"]) and self.open_program(r["app"], [r["path"]]):
             add_recent(r["app"], r["path"])
 

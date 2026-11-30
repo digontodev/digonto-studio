@@ -683,7 +683,7 @@ _HELP_QUICK = {
                ["Open any Digonto program", "Open a file in the right program", "See your recent files",
                 "Install, update or remove programs"],
                ["Click a tile to open that program in its own window.",
-                "Open file picks the right program by the file type. Recent files are on the right.",
+                "Open file picks the right program by the file type. Recent files are in File > Open recent.",
                 "Exit closes only Studio; open programs keep running.",
                 "The Uninstall button on a tile removes one program. Your own files are never touched."]),
     "tools": ("Screenshots, phone screenshots, cropping, template matching and background removal.",
