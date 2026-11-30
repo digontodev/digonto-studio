@@ -285,6 +285,8 @@ class Main(QMainWindow):
         fm = mb.addMenu("File")
         a = QAction("Open file ...", self, shortcut="Ctrl+O", triggered=self.open_file)
         fm.addAction(a)
+        self.recent_menu = fm.addMenu("Open recent")
+        self.recent_menu.aboutToShow.connect(self.fill_recent)
         fm.addSeparator()
         fm.addAction(QAction("Install, repair or remove programs ...", self, triggered=self.open_installer))
         fm.addSeparator()
@@ -301,7 +303,13 @@ class Main(QMainWindow):
         left = QVBoxLayout()
         title = QLabel("What do you want to make today?")
         title.setStyleSheet("font-size:24px; font-weight:700; color:#1B1040;")
-        left.addWidget(title)
+        trow = QHBoxLayout()
+        trow.addWidget(title, 1)
+        ob = QPushButton("Open file ...")
+        ob.setToolTip("Opens the file in the right Digonto program (Ctrl+O)")
+        ob.clicked.connect(self.open_file)
+        trow.addWidget(ob, 0, Qt.AlignVCenter)
+        left.addLayout(trow)
         self.grid = Grid()
         sc = QScrollArea()
         sc.setWidgetResizable(True)
@@ -309,32 +317,8 @@ class Main(QMainWindow):
         sc.setStyleSheet("QScrollArea{background:transparent;} QScrollArea > QWidget > QWidget{background:transparent;}")
         sc.setWidget(self.grid)
         left.addWidget(sc, 1)
-        h.addLayout(left, 3)
+        h.addLayout(left, 1)
 
-        right = QFrame()
-        right.setObjectName("recent")
-        right.setStyleSheet("#recent{background:white; border:1px solid #DDD3E9; border-radius:12px;}")
-        rv = QVBoxLayout(right)
-        rv.setContentsMargins(16, 14, 16, 10)
-        top = QHBoxLayout()
-        rt = QLabel("Recent files")
-        rt.setStyleSheet("font-size:15px; font-weight:700; color:#1B1040;")
-        top.addWidget(rt, 1)
-        ob = QPushButton("Open file ...")
-        ob.clicked.connect(self.open_file)
-        top.addWidget(ob)
-        rv.addLayout(top)
-        self.recent = QListWidget()
-        self.recent.setFrameShape(QFrame.NoFrame)
-        self.recent.setStyleSheet("QListWidget{background:white; color:#1B1040;} QMenu{background:white; color:#1B1040;} QListWidget::item{padding:8px 4px; border-bottom:1px solid #EAE3F2;} QListWidget::item:selected{background:#E8DBF3;color:#1B1040;}")
-        self.recent.itemActivated.connect(self.open_recent)
-        self.recent.itemDoubleClicked.connect(self.open_recent)
-        rv.addWidget(self.recent, 1)
-        self.empty = QLabel("Files you open with Digonto programs show up here.")
-        self.empty.setWordWrap(True)
-        self.empty.setStyleSheet("color:#65596E; font-size:12px;")
-        rv.addWidget(self.empty)
-        h.addWidget(right, 1)
 
         hd = ui.make_header(APP_NAME, "All your Digonto programs in one place", self.icon, self.about, slim=False)
         ui.wrap_with_header(self, hd, body)
@@ -361,26 +345,24 @@ class Main(QMainWindow):
             before = t.chip.text()
             t.refresh()
             changed |= before != t.chip.text()
-        if len(load_recent()) != self.recent.count():
-            self.fill_recent()
 
     def refresh(self):
         self.grid.set_tiles([Tile(self, p) for p in PROGRAMS])
-        self.fill_recent()
         n = sum(is_installed(p[0]) for p in PROGRAMS)
         self.statusBar().showMessage(f"{n} of {len(PROGRAMS)} programs installed")
 
     def fill_recent(self):
-        self.recent.clear()
+        """File > Open recent: the files you opened with Digonto programs"""
+        m = self.recent_menu
+        m.clear()
         items = load_recent()
-        for r in items:
+        for r in items[:15]:
             name = BY_SLUG.get(r["app"], (0, r["app"]))[1]
-            it = QListWidgetItem(f"{os.path.basename(r['path'])}\n{name}  -  {ago(r['time'])}")
-            it.setData(Qt.UserRole, r)
-            it.setToolTip(r["path"])
-            it.setIcon(QIcon(family_icon(r["app"], 32)))
-            self.recent.addItem(it)
-        self.empty.setVisible(not items)
+            act = m.addAction(QIcon(family_icon(r["app"], 32)), f"{os.path.basename(r['path'])}   ({name}, {ago(r['time'])})")
+            act.setToolTip(r["path"])
+            act.triggered.connect(lambda _=False, r=r: self.open_recent(r))
+        if not items:
+            m.addAction("No recent files yet").setEnabled(False)
 
     # ---- install / uninstall one program from its tile (opens the Digonto installer window for that program)
     def setup_running(self):
@@ -497,10 +479,11 @@ class Main(QMainWindow):
             return
         if self.open_program(slug, [path]):
             add_recent(slug, path)
-            self.fill_recent()
 
-    def open_recent(self, item):
-        r = item.data(Qt.UserRole)
+    def open_recent(self, r):
+        if not os.path.exists(r["path"]):
+            QMessageBox.information(self, APP_NAME, f"This file is not there any more:\n{r['path']}")
+            return
         if os.path.exists(r["path"]) and self.open_program(r["app"], [r["path"]]):
             add_recent(r["app"], r["path"])
 
