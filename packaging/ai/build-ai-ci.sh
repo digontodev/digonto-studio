@@ -17,7 +17,7 @@ mkdir -p "$OUT/models"
 
 # 1. models (rembg's own release files): u2net (all-round), isnet-general-use (best edges), u2netp (fast)
 for m in u2net isnet-general-use u2netp; do
-  [ -f "$OUT/models/$m.onnx" ] || curl -fsSL --retry 3 -o "$OUT/models/$m.onnx" \
+  [ -f "$OUT/models/$m.onnx" ] || curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 -o "$OUT/models/$m.onnx" \
     "https://github.com/danielgatis/rembg/releases/download/v0.0.0/$m.onnx"
 done
 ls -la "$OUT/models"
