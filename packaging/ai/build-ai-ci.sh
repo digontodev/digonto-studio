@@ -48,9 +48,17 @@ python -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(320,320),'#888'
   || "$PY" -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(320,320),'#888'); ImageDraw.Draw(im).ellipse((80,60,240,260),fill='#c22'); im.save('t.png')"
 "$EXE" mask t.png t-mask.png --model u2netp && echo "cut-out test: OK"
 
-# 3. macOS: the Apple-chip helper, built once on an M-chip Mac and kept on the 'ai-engines' release
+# 3. macOS: the Apple-chip helper, built once on an M-chip Mac and kept on the hidden 'ai-engines' draft release
 if [ "$SYS" = macos ]; then
-  gh release download ai-engines -R "$GITHUB_REPOSITORY" -p "digonto-ai-macos-arm64.zip" -D "$WORK"
+  # the 'ai-engines' release is a hidden draft (not shown on the Releases page): find it by its tag in the list,
+  # which includes drafts for the workflow's own token, and download the file by its id
+  ASSET=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+    -q '.[] | select(.tag_name=="ai-engines") | .assets[] | select(.name=="digonto-ai-macos-arm64.zip") | .id' | head -n1)
+  [ -n "$ASSET" ] || { echo "the Apple-chip AI helper was not found on the 'ai-engines' release"; exit 1; }
+  for try in 1 2 3 4 5; do
+    gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$ASSET" > "$WORK/digonto-ai-macos-arm64.zip" && break
+    sleep 5
+  done
   rm -rf "$OUT/macos-arm64"; mkdir -p "$OUT/macos-arm64"
   ditto -x -k "$WORK/digonto-ai-macos-arm64.zip" "$OUT/macos-arm64"
   A="$OUT/macos-arm64/digonto-ai"
