@@ -27,7 +27,7 @@ cp digonto_ai.py "$WORK/"; cd "$WORK"
 codesign --force --deep -s - dist/digonto-ai
 # test with the small model (the models themselves are added by the Studio build, not kept in the zip)
 mkdir -p dist/digonto-ai/models
-curl -fsSL -o dist/digonto-ai/models/u2netp.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 -o dist/digonto-ai/models/u2netp.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
 ./dist/digonto-ai/digonto-ai check
 ./venv/bin/python -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(320,320),'#888'); ImageDraw.Draw(im).ellipse((80,60,240,260),fill='#c22'); im.save('test.png')"
 ./dist/digonto-ai/digonto-ai mask test.png test-mask.png --model u2netp
