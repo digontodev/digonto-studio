@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QGridLayout, Q
 import digonto_ui as ui
 
 APP_NAME = "Digonto Studio"
-VERSION = "2.10.0"
+VERSION = "3.0.0"
 WIN = sys.platform == "win32"
 
 # slug, name, entry file, one line, planned (not built yet)
@@ -27,7 +27,6 @@ PROGRAMS = [
     ("digonto-images", "Digonto Images", "digonto_images.py", "Photo editor: layers, brushes, selections, filters", False),
     ("digonto-vector", "Digonto Vector", "digonto_vector.py", "Logos, shapes and illustrations. SVG, PDF, PNG", False),
     ("digonto-audio", "Digonto Audio", "digonto_audio.py", "Record and edit sound: equalizer, echo, noise remover, voice/music split", False),
-    ("digonto-logo", "Digonto Logo", "digonto_logo.py", "Type a company name, pick an idea, export a brand kit", False),
     ("digonto-qr", "Digonto QR", "digonto_qr.py", "QR codes with your own styles, shapes and logo", False),
     ("digonto-tools", "Digonto Tools", "digonto_tools.py", "Capture, crop, coordinates, match, remove background (AI)", False),
     ("digonto-pdf", "Digonto PDF", "digonto_pdf.py", "Create, shrink, organize, sign and edit PDF files", False),
@@ -43,7 +42,7 @@ PROGRAMS = [
 OPENS = {  # file extension -> program
     ".pdf": "digonto-pdf", ".png": "digonto-images", ".jpg": "digonto-images", ".jpeg": "digonto-images",
     ".dimg": "digonto-images", ".pimg": "digonto-images", ".psd": "digonto-images", ".webp": "digonto-images", ".bmp": "digonto-images", ".svg": "digonto-vector",
-    ".dvec": "digonto-vector", ".ai": "digonto-vector", ".eps": "digonto-vector", ".dlgo": "digonto-logo", ".ptlogo": "digonto-logo", ".ddoc": "digonto-write", ".docx": "digonto-write", ".odt": "digonto-write",
+    ".dvec": "digonto-vector", ".ai": "digonto-vector", ".eps": "digonto-vector", ".ddoc": "digonto-write", ".docx": "digonto-write", ".odt": "digonto-write",
     ".dsht": "digonto-sheets", ".xlsx": "digonto-sheets", ".csv": "digonto-sheets", ".dqr": "digonto-qr", ".pqr": "digonto-qr",
     ".daud": "digonto-audio", ".dmix": "digonto-audio", ".paud": "digonto-audio", ".wav": "digonto-audio", ".mp3": "digonto-audio", ".flac": "digonto-audio", ".ogg": "digonto-audio", ".opus": "digonto-audio",
     ".m4a": "digonto-audio", ".aac": "digonto-audio", ".aiff": "digonto-audio", ".aif": "digonto-audio", ".wma": "digonto-audio",

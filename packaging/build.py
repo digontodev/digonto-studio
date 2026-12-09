@@ -562,7 +562,7 @@ def studio_deb(apps, slugs, pkg, frozen, outdir):
             [Desktop Entry]
             Type=Application
             Name=Install Digonto
-            Comment=Choose which Digonto programs to install
+            Comment=Install, update or remove all Digonto programs together
             Exec={exe} --welcome
             Icon=/usr/share/icons/hicolor/256x256/apps/{pkg}.png
             Terminal=false

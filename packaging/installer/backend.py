@@ -207,7 +207,9 @@ class Backend:
             icon = os.path.join(self.src_apps, s, "assets", f"{s}-128.png")
             if not os.path.isfile(icon):
                 icon = os.path.join(self.src_apps, STUDIO, "assets", "family", f"{s}-128.png")
-            rows.append({"slug": s, "name": c["name"], "size_mb": self.sizes[s], "required": s == STUDIO,
+            if s == STUDIO:                       # Studio is only the installer: it is not shown as a program
+                continue
+            rows.append({"slug": s, "name": c["name"], "size_mb": self.sizes[s], "required": True,   # all together
                          "icon": icon, "installed": have, "outdated": outdated, "state": state,
                          "checked": have or not any_installed})
         return rows
@@ -226,24 +228,22 @@ class Backend:
 
     # ---- the work
     def run(self, action, apps, folder, progress, cancel):
-        chosen = {a["slug"] for a in apps}
+        chosen = {a["slug"] for a in apps} | set(self.slugs)        # always every program together
         inst = set(self.installed(folder))
         if action == "uninstall":
-            return self.uninstall(chosen, folder, progress)
+            return self.uninstall(chosen | {STUDIO}, folder, progress)
         keep = (inst | chosen | {STUDIO}) if action == "install" else (inst | {STUDIO})
         ok, msg = self.copy_bundle(folder, keep, progress, cancel)
         if not ok:
             return ok, msg
         self.integrate(folder, keep, removed=set(self.slugs) - keep)
         progress(1.0)
-        first = not inst
-        if first:
-            pin_studio(folder)
+        unpin_studio(folder)                     # older versions put a Studio icon in the dock: not any more
         self.rec = {"folder": folder, "apps": sorted(keep), "version": self.confs[STUDIO].get("version", ""),
                     "when": time.strftime("%Y-%m-%d %H:%M")}
         write_record(self.rec)
         word = {"install": "installed", "update": "updated", "repair": "repaired"}[action]
-        return True, f"Digonto is {word}. Open Digonto Studio from your programs."
+        return True, f"All Digonto programs are {word}. Open them from your programs."
 
     def copy_bundle(self, folder, keep, progress, cancel):
         target = studio_target(folder)
@@ -310,8 +310,11 @@ class Backend:
         root = apps_dir_of(target)
         for s in sorted(keep):
             c = load_conf(root, s)
-            if c:
+            if c and s != STUDIO:                # Studio itself gets no icon: it is only the installer
                 add_program(target, folder, s, c)
+        c = load_conf(root, STUDIO)
+        if c:
+            installer_entry(target, folder, c)
         for s in sorted(removed):
             c = self.confs.get(s) or load_conf(root, s)
             if c:
@@ -392,6 +395,26 @@ def add_program(target, folder, slug, c):
         _win_add(target, slug, c)
     else:
         _linux_add(target, slug, c)
+
+
+def installer_entry(target, folder, c):
+    """Studio is only the installer now: no icon, no Start menu or desktop shortcut, no dock tile.
+    What stays: the system's uninstall entry ("Digonto - all programs", removes everything together) and,
+    on the Mac, the bundle all programs run from (opening it shows this installer)."""
+    if MAC:
+        _mac_add(target, folder, STUDIO, c)
+    elif WIN:
+        _win_add(target, STUDIO, dict(c, name="Digonto (all programs)", extensions=[]))
+        for lnk in (os.path.join(_start_menu(), "Digonto (all programs).lnk"), os.path.join(_start_menu(), c["name"] + ".lnk"),
+                    os.path.join(os.path.expanduser("~"), "Desktop", "Digonto (all programs).lnk"),
+                    os.path.join(os.path.expanduser("~"), "Desktop", c["name"] + ".lnk")):
+            try:
+                os.remove(lnk)
+            except OSError:
+                pass
+    else:
+        _linux_remove(STUDIO, c)                 # the menu entry of older versions
+        _linux_hide_setup()
 
 
 def remove_program(target, folder, slug, c):
@@ -521,6 +544,9 @@ def _win_add(target, slug, c):
         with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"Software\Classes\{prog}\shell\open\command") as k:
             winreg.SetValueEx(k, "", 0, winreg.REG_SZ, f'"{exe}" "%1"')
     key = rf"Software\Microsoft\Windows\CurrentVersion\Uninstall\Digonto-{slug}"
+    if slug != STUDIO:                           # all programs go together: one uninstall entry (Studio's) for all
+        _win_del_tree(winreg.HKEY_CURRENT_USER, key)
+        return
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
         for name, val in (("DisplayName", c["name"]), ("DisplayVersion", c.get("version", "")),
                           ("Publisher", PUBLISHER), ("URLInfoAbout", HOMEPAGE), ("DisplayIcon", ico),

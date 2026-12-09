@@ -1,8 +1,8 @@
 # Digonto Studio
 
-The one Digonto icon: opens every Digonto program in its own window
+The installer for all Digonto programs.
 
-Digonto Studio contains **every Digonto program** in one download: one installer, all programs.
+Digonto Studio contains **every Digonto program** in one download. It installs them all together, updates or repairs them, and removes them all together again. It has no window of its own besides the installer: every program gets its own icon.
 
 Part of the **Digonto** programs - [digonto.dev](https://digonto.dev). Works completely offline: no account, no internet, no tracking.
 
@@ -18,6 +18,7 @@ Get the newest version from the **[Releases page](https://github.com/digontodev/
 
 - **Windows:** run the setup file. Windows may show "Windows protected your PC": click *More info* > *Run anyway* (the program is not signed yet).
 - **macOS:** open the .dmg and drag the program into Applications, then open it. The first time, macOS says it cannot verify the program (it is not signed with an Apple developer account yet): open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then open the program again. This is needed only once. On Macs with an M chip, click *Install* if macOS asks to install Rosetta.
+- **Removing everything:** open Digonto Studio again (Windows: *Settings > Apps > Digonto (all programs)*) and choose *Uninstall all*; Ubuntu / Debian: `sudo apt remove digonto-studio`.
 - **Ubuntu / Debian:** `sudo apt install ./digonto-studio_<version>_amd64.deb`
 
 ## Build it yourself

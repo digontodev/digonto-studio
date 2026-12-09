@@ -294,6 +294,7 @@ class AppRow(QWidget):
         if app.get("required"):
             self.box.setChecked(True)
             self.box.setEnabled(False)
+            self.box.hide()                       # every program goes together: nothing to pick
         icon = QLabel()
         pm = QPixmap(app.get("icon", ""))
         if not pm.isNull():
@@ -455,11 +456,11 @@ class InstallerWindow(QWidget):
 
         grid = QHBoxLayout()
         grid.setSpacing(7)
-        self.b_install = QPushButton("Install")
+        self.b_install = QPushButton("Install all")
         self.b_install.setObjectName("primary")
         self.b_update = QPushButton("Update")
         self.b_repair = QPushButton("Repair")
-        self.b_uninstall = QPushButton("Uninstall")
+        self.b_uninstall = QPushButton("Uninstall all")
         self.b_uninstall.setObjectName("danger")
         for b in (self.b_install, self.b_update, self.b_repair, self.b_uninstall):
             grid.addWidget(b)
@@ -507,7 +508,7 @@ class InstallerWindow(QWidget):
     def _update_state(self):
         sel = self.selected()
         mb = sum(a["size_mb"] for a in sel)
-        self.total.setText(f"{len(sel)} selected · {fmt_size(mb)}")
+        self.total.setText(f"{len(sel)} programs, installed together · {fmt_size(mb)}")
         installed = any(a.get("installed") for a in sel)
         outdated = any(a.get("installed") and a.get("outdated") for a in sel)
         new = any(not a.get("installed") for a in sel)
@@ -791,7 +792,7 @@ class DemoBackend:
              ("digonto-vector", "Digonto Vector", 34, False), ("digonto-pdf", "Digonto PDF", 41, False),
              ("digonto-write", "Digonto Write", 29, False), ("digonto-sheets", "Digonto Sheets", 27, False),
              ("digonto-audio", "Digonto Audio", 31, False), ("digonto-player", "Digonto Player", 26, False),
-             ("digonto-logo", "Digonto Logo", 33, False), ("digonto-qr", "Digonto QR", 22, False),
+             ("digonto-qr", "Digonto QR", 22, False),
              ("digonto-tools", "Digonto Tools", 236, False), ("digonto-ssh", "Digonto SSH", 30, False),
              ("digonto-dtfrip", "Digonto DTFRIP", 44, False), ("digonto-sublimation", "Digonto Sublimation", 40, False)]
 
@@ -801,8 +802,10 @@ class DemoBackend:
     def apps(self):
         out = []
         for slug, name, mb, req in self.NAMES:
+            if slug == "digonto-studio":          # like the real backend: Studio is only the installer
+                continue
             inst = slug in self.installed
-            out.append({"slug": slug, "name": name, "size_mb": mb, "required": req,
+            out.append({"slug": slug, "name": name, "size_mb": mb, "required": True,
                         "icon": asset("family", f"{slug}-128.png"), "installed": inst, "outdated": False,
                         "state": "Installed · 2.8.8" if inst else ("Always installed" if req else "Not installed")})
         return out
@@ -828,9 +831,9 @@ class DemoBackend:
         slugs = {a["slug"] for a in apps}
         if action == "uninstall":
             self.installed -= slugs
-            return True, "The selected programs were removed."
+            return True, "All Digonto programs were removed."
         self.installed |= slugs
-        return True, "Digonto is installed. Open Digonto Studio from your programs."
+        return True, "All Digonto programs are installed. Open them from your programs."
 
 
 def main(backend=None, welcome=False):
