@@ -1,8 +1,8 @@
 {
   "slug": "digonto-studio",
   "name": "Digonto Studio",
-  "version": "2.10.0",
-  "comment": "The one Digonto icon: opens every Digonto program in its own window",
+  "version": "3.0.0",
+  "comment": "The installer for all Digonto programs: installs, updates or removes them all together",
   "entry": "digonto_studio.py",
   "files": [
     "digonto_studio.py",
@@ -21,7 +21,7 @@
   "desktop_icon": true,
   "bundle": true,
   "categories": "Graphics;Office;Utility;",
-  "keywords": "digonto;studio;launcher;",
+  "keywords": "digonto;studio;installer;",
   "wm_class": "digonto-studio",
   "mime": [],
   "legacy": {

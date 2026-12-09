@@ -123,6 +123,8 @@ def run_uninstall(slug):
 def main():
     args = sys.argv[1:]
     if args and args[0] == "--app" and len(args) >= 2:
+        if args[1] == "digonto-studio" and os.path.isdir(os.path.join(BASE, "installer")):
+            return run_installer()                 # Studio is only the installer now (no program window)
         return run_app(args[1], args[2:])
     if args and args[0].endswith(".py") and os.path.isfile(args[0]):
         script = os.path.abspath(args[0])
@@ -144,6 +146,10 @@ def main():
     if args and args[0] == "--list":
         print("\n".join(sorted(os.listdir(APPS))))
         return
+    if default_app() == "digonto-studio" and os.path.isdir(os.path.join(BASE, "installer")):
+        files = [a for a in args if not a.startswith("-") and os.path.isfile(a)]
+        if not files:
+            return run_installer()                 # opening Studio = the installer: install / update / remove all
     return run_app(default_app(), args)
 
 
