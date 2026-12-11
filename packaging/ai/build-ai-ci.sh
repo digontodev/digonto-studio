@@ -2,7 +2,7 @@
 # CI: builds the Digonto AI helper for this computer and collects everything into one folder:
 #     <out>/models/*.onnx                       the AI models (shared)
 #     <out>/<system>-<chip>/digonto-ai/         the helper for each system
-# On macOS (Intel runner) it also takes the Apple-chip helper from the 'ai-engines' release.
+# On macOS Intel it also takes the Apple-chip helper from the 'ai-engines' release; on an M-chip runner it builds it.
 set -euo pipefail
 OUT="$1"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -12,7 +12,10 @@ case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) SYS=windows ;;
   *) SYS=linux ;;
 esac
-ARCH=x86_64
+case "$(uname -m)" in
+  arm64|aarch64) ARCH=arm64 ;;
+  *) ARCH=x86_64 ;;
+esac
 mkdir -p "$OUT/models"
 
 # 1. models (rembg's own release files): u2net (all-round), isnet-general-use (best edges), u2netp (fast)
@@ -48,8 +51,9 @@ python -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(320,320),'#888'
   || "$PY" -c "from PIL import Image, ImageDraw; im=Image.new('RGB',(320,320),'#888'); ImageDraw.Draw(im).ellipse((80,60,240,260),fill='#c22'); im.save('t.png')"
 "$EXE" mask t.png t-mask.png --model u2netp && echo "cut-out test: OK"
 
-# 3. macOS: the Apple-chip helper, built once on an M-chip Mac and kept on the hidden 'ai-engines' draft release
-if [ "$SYS" = macos ]; then
+# 3. macOS on Intel: also the Apple-chip helper, built once on an M-chip Mac and kept on the hidden 'ai-engines' draft
+#    release (on an M-chip runner step 2 already built it natively)
+if [ "$SYS" = macos ] && [ "$ARCH" = x86_64 ]; then
   # the 'ai-engines' release is a hidden draft (not shown on the Releases page): find it by its tag in the list,
   # which includes drafts for the workflow's own token, and download the file by its id
   ASSET=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \

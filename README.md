@@ -13,11 +13,12 @@ Get the newest version from the **[Releases page](https://github.com/digontodev/
 | System | File |
 |---|---|
 | Windows 10 / 11 (64-bit) | `Digonto-Studio-<version>-Windows-Setup.exe` |
-| macOS 13 or newer (Intel and Apple silicon) | `Digonto-Studio-<version>-macOS-x86_64.dmg` |
+| macOS 13 or newer, M chip | `digonto-studio-macos-mchip.dmg` |
+| macOS 13 or newer, Intel | `digonto-studio-macos-intel.dmg` |
 | Ubuntu 24.04+ / Debian 13+ (64-bit) | `digonto-studio_<version>_amd64.deb` |
 
 - **Windows:** run the setup file. Windows may show "Windows protected your PC": click *More info* > *Run anyway* (the program is not signed yet).
-- **macOS:** open the .dmg and drag the program into Applications, then open it. The first time, macOS says it cannot verify the program (it is not signed with an Apple developer account yet): open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then open the program again. This is needed only once. On Macs with an M chip, click *Install* if macOS asks to install Rosetta.
+- **macOS:** open the .dmg and drag the program into Applications, then open it. The first time, macOS says it cannot verify the program (it is not signed with an Apple developer account yet): open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then open the program again. This is needed only once.
 - **Removing everything:** open Digonto Studio again (Windows: *Settings > Apps > Digonto (all programs)*) and choose *Uninstall all*; Ubuntu / Debian: `sudo apt remove digonto-studio`.
 - **Ubuntu / Debian:** `sudo apt install ./digonto-studio_<version>_amd64.deb`
 

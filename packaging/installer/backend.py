@@ -209,7 +209,7 @@ class Backend:
                 icon = os.path.join(self.src_apps, STUDIO, "assets", "family", f"{s}-128.png")
             if s == STUDIO:                       # Studio is only the installer: it is not shown as a program
                 continue
-            rows.append({"slug": s, "name": c["name"], "size_mb": self.sizes[s], "required": True,   # all together
+            rows.append({"slug": s, "name": c["name"], "size_mb": self.sizes[s], "required": False,  # pick any (all ticked)
                          "icon": icon, "installed": have, "outdated": outdated, "state": state,
                          "checked": have or not any_installed})
         return rows
@@ -228,10 +228,12 @@ class Backend:
 
     # ---- the work
     def run(self, action, apps, folder, progress, cancel):
-        chosen = {a["slug"] for a in apps} | set(self.slugs)        # always every program together
+        chosen = {a["slug"] for a in apps}                          # the ticked programs (all are ticked at first)
         inst = set(self.installed(folder))
         if action == "uninstall":
-            return self.uninstall(chosen | {STUDIO}, folder, progress)
+            if (inst - {STUDIO}) <= chosen:                         # every installed program ticked: remove everything
+                chosen = chosen | {STUDIO}
+            return self.uninstall(chosen, folder, progress)
         keep = (inst | chosen | {STUDIO}) if action == "install" else (inst | {STUDIO})
         ok, msg = self.copy_bundle(folder, keep, progress, cancel)
         if not ok:
@@ -243,7 +245,7 @@ class Backend:
                     "when": time.strftime("%Y-%m-%d %H:%M")}
         write_record(self.rec)
         word = {"install": "installed", "update": "updated", "repair": "repaired"}[action]
-        return True, f"All Digonto programs are {word}. Open them from your programs."
+        return True, f"The Digonto programs are {word}. Open them from your programs."
 
     def copy_bundle(self, folder, keep, progress, cancel):
         target = studio_target(folder)
