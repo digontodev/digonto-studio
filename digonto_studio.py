@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (QApplication, QFileDialog, QFrame, QGridLayout, Q
 import digonto_ui as ui
 
 APP_NAME = "Digonto Studio"
-VERSION = "3.0.0"
+VERSION = "3.0.1"
 WIN = sys.platform == "win32"
 
 # slug, name, entry file, one line, planned (not built yet)
