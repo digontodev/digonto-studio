@@ -11,7 +11,7 @@ Free and open source (AGPL-3.0-or-later), offline.
 **Not part of DigontoOS** – DigontoOS gets the apps one by one through apt (digonto-os-update).
 
 ## Structure
-- `digonto_studio.py` (entry point) – the Studio window / installer UI
+- `digonto_studio.py` (entry point) – starts the installer (no Studio program window since 3.1.0)
 - `digonto_ui.py` – shared Digonto look (not yet updated to the newest glass look)
 - `packaging/build.py` – builds the bundle from all app repos; `packaging/installer/` – installer back-end
   (`backend.py`) and UI; `packaging/ai/` – build helpers for the optional AI engines; `launcher.py`

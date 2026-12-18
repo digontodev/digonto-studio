@@ -41,7 +41,41 @@ def default_app():
         return names[0] if names else ""
 
 
+def has_installer():
+    return os.path.isdir(os.path.join(BASE, "installer"))
+
+
+def open_files(files):
+    """files opened with Studio (old file links): hand each one to the program that opens it, no Studio window"""
+    import subprocess
+    by_ext = {}
+    for slug in (sorted(os.listdir(APPS)) if os.path.isdir(APPS) else []):
+        try:
+            with open(os.path.join(APPS, slug, "digonto-app.json"), encoding="utf-8") as f:
+                conf = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for e in conf.get("extensions", []):
+            by_ext.setdefault(e.lower(), slug)
+    groups = {}
+    for f in files:
+        slug = by_ext.get(os.path.splitext(f)[1].lower())
+        if slug:
+            groups.setdefault(slug, []).append(f)
+    if not groups:
+        return run_installer()
+    me = sys.executable if getattr(sys, "frozen", False) else None
+    for slug, fs in groups.items():
+        cmd = [me, "--app", slug] + fs if me else [sys.executable, os.path.abspath(__file__), "--app", slug] + fs
+        subprocess.Popen(cmd, start_new_session=True)
+    return 0
+
+
 def run_app(slug, args):
+    if slug == "digonto-studio" and has_installer():
+        # Studio is only the installer (install / update / remove all programs together): never a program window
+        files = [a for a in args if not a.startswith("-") and os.path.isfile(a)]
+        return open_files(files) if files else run_installer()
     d = os.path.join(APPS, slug)
     with open(os.path.join(d, "digonto-app.json"), encoding="utf-8") as f:
         conf = json.load(f)
@@ -123,9 +157,7 @@ def run_uninstall(slug):
 def main():
     args = sys.argv[1:]
     if args and args[0] == "--app" and len(args) >= 2:
-        if args[1] == "digonto-studio" and os.path.isdir(os.path.join(BASE, "installer")):
-            return run_installer()                 # Studio is only the installer now (no program window)
-        return run_app(args[1], args[2:])
+        return run_app(args[1], args[2:])          # (digonto-studio: the installer, see run_app)
     if args and args[0].endswith(".py") and os.path.isfile(args[0]):
         script = os.path.abspath(args[0])
         sys.path.insert(0, os.path.dirname(script))
@@ -146,11 +178,7 @@ def main():
     if args and args[0] == "--list":
         print("\n".join(sorted(os.listdir(APPS))))
         return
-    if default_app() == "digonto-studio" and os.path.isdir(os.path.join(BASE, "installer")):
-        files = [a for a in args if not a.startswith("-") and os.path.isfile(a)]
-        if not files:
-            return run_installer()                 # opening Studio = the installer: install / update / remove all
-    return run_app(default_app(), args)
+    return run_app(default_app(), args)            # opening Studio = the installer: install / update / remove all
 
 
 if os.environ.get("DIGONTO_NEVER_SET_THIS"):      # never runs: tells PyInstaller which libraries the programs use
