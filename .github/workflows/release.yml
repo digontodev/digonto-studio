@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 env:
-  APPS: digonto-audio digonto-dtfrip digonto-images digonto-pdf digonto-player digonto-qr digonto-sheets digonto-ssh digonto-sublimation digonto-tools digonto-vector digonto-write
+  APPS: digonto-audio digonto-dtfrip digonto-images digonto-pdf digonto-player digonto-qr digonto-sheets digonto-ssh digonto-sublimation digonto-tools digonto-vector digonto-video digonto-write
 
 jobs:
   build:
