@@ -10,7 +10,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_NAME = "Digonto Studio"
-VERSION = "3.2.0"
+VERSION = "3.2.1"
 
 
 def main():
