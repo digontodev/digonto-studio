@@ -1,9 +1,9 @@
-# CONTEXT – Digonto Studio
+# CONTEXT – Digonto Suite
 
 > Read this first. Status and open work: [PROJECT_NOTES.md](PROJECT_NOTES.md).
 
 ## What it is
-**Digonto Studio** – the installer for all Digonto programs on Windows, macOS and Ubuntu/Debian: one download that
+**Digonto Suite** – the installer for all Digonto programs on Windows, macOS and Ubuntu/Debian: one download that
 installs, updates, repairs or removes every Digonto program together (each program gets its own icon).
 Since 3.0.0 it is only the installer (no editor of its own, no Logo). Its banner is the official Digonto logo.
 Free and open source (AGPL-3.0-or-later), offline.
@@ -21,8 +21,8 @@ Free and open source (AGPL-3.0-or-later), offline.
 
 ## Release
 Raise `version` in `digonto-app.json`, then Actions → Release (publish) or a `vX.Y.Z` tag.
-Assets: `Digonto-Studio-<version>-Windows-Setup.exe`, `digonto-studio-macos-mchip.dmg`,
-`digonto-studio-macos-intel.dmg`, `digonto-studio_<version>_amd64.deb`.
+Assets: `digonto-studio-windows.exe`, `digonto-studio-macos-mchip.dmg`,
+`digonto-studio-macos-intel.dmg`, `digonto-studio-linux.deb`.
 
 ## Rules
 Same as all Digonto apps: offline, light, few pinned dependencies, simple English, Windows + macOS + Linux,

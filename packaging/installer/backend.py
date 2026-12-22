@@ -1,8 +1,8 @@
-"""The real work behind the Digonto Studio installer window: copy the programs, give every program its own icon,
+"""The real work behind the Digonto Suite installer window: copy the programs, give every program its own icon,
 file types and uninstall entry, and remove them again.  Works on macOS, Windows and Linux.
 
 The installer runs from the downloaded package (the Mac .dmg, a temporary folder on Windows, /opt on Linux), which
-is a complete Digonto Studio with every program in it.  Installing = copying that package to the install folder,
+is a complete Digonto Suite with every program in it.  Installing = copying that package to the install folder,
 leaving out the programs that were not ticked.
 """
 import json
@@ -46,7 +46,8 @@ def ai_skip(bundle, keep):
         return {os.path.join(ai, d) for d in os.listdir(ai) if d.startswith("macos-") and d != mine}
     return set()
 STUDIO = "digonto-studio"
-STUDIO_NAME = "Digonto Studio"
+STUDIO_NAME = "Digonto Suite"
+OLD_NAME = "Digonto Studio"                     # the name before 3.3.0 (the Mac runtime was "Digonto Studio.app")
 PUBLISHER, HOMEPAGE = "Digonto", "https://digonto.dev"
 
 
@@ -93,18 +94,27 @@ def apps_dir_of(bundle):
     return os.path.join(bundle, "_internal", "apps")
 
 
-def exe_name():
-    """the program file inside a bundle"""
+def exe_name(target=None):
+    """the program file inside a bundle (on a Mac it is named like the bundle: Digonto Suite / Digonto Studio)"""
     if MAC:
-        return STUDIO_NAME
+        return os.path.basename(target.rstrip(os.sep))[:-4] if target else STUDIO_NAME
     return STUDIO + (".exe" if WIN else "")
 
 
 def studio_target(folder):
-    """where Digonto Studio itself goes inside the chosen folder"""
+    """where Digonto Suite itself goes inside the chosen folder"""
     if MAC:
-        return os.path.join(folder, STUDIO_NAME + ".app")
+        new = os.path.join(folder, STUDIO_NAME + ".app")
+        old = os.path.join(folder, OLD_NAME + ".app")
+        if not os.path.isdir(new) and os.path.isfile(os.path.join(old, "Contents", "MacOS", OLD_NAME)):
+            return old                          # an install from before the rename: found, so it can be updated
+        return new
     return folder
+
+
+def new_target(folder):
+    """where the new copy goes (always the new name)"""
+    return os.path.join(folder, STUDIO_NAME + ".app") if MAC else folder
 
 
 def folder_size_mb(path):
@@ -180,8 +190,8 @@ class Backend:
         in_place = os.path.realpath(studio_target(folder or self.folder())) == os.path.realpath(self.source)
         if in_place and not self.rec:            # Linux: the .deb put the files here, nothing is set up yet
             return out
-        if not os.path.isfile(os.path.join(studio_target(folder or self.folder()),
-                                           *(["Contents", "MacOS"] if MAC else []), exe_name())):
+        tgt = studio_target(folder or self.folder())
+        if not os.path.isfile(os.path.join(tgt, *(["Contents", "MacOS"] if MAC else []), exe_name(tgt))):
             return out
         for s in self.slugs:
             c = load_conf(root, s)
@@ -248,7 +258,8 @@ class Backend:
         return True, f"The Digonto programs are {word}. Open them from your programs."
 
     def copy_bundle(self, folder, keep, progress, cancel):
-        target = studio_target(folder)
+        target = new_target(folder)
+        before = studio_target(folder)
         same = os.path.realpath(target) == os.path.realpath(self.source)
         if same:                                                  # Linux: the .deb already put everything here
             progress(0.85)
@@ -304,6 +315,10 @@ class Backend:
             os.replace(target, old)
         os.replace(tmp, target)
         shutil.rmtree(old, ignore_errors=True)
+        if MAC and before != target and os.path.isdir(before):    # "Digonto Studio.app" -> "Digonto Suite.app"
+            stop_running(before)
+            quiet([LSREGISTER, "-u", before])
+            shutil.rmtree(before, ignore_errors=True)
         progress(0.85)
         return True, ""
 
@@ -362,14 +377,14 @@ class Backend:
         if everything:
             if not MAC and not WIN and os.path.realpath(target).startswith("/opt/"):
                 return True, ("Digonto's icons are removed. To remove its program files too, remove "
-                              "Digonto Studio in the App Center. Your own files were not touched.")
+                              "Digonto Suite in the App Center. Your own files were not touched.")
             return True, "Digonto is removed from this computer. Your own files were not touched."
         names = ", ".join(self.confs[s]["name"] for s in slugs if s in self.confs)
         return True, f"Removed: {names}."
 
 
 def uninstall_one(slug):
-    """used by Digonto Studio's Uninstall button and the system's uninstall entry: remove one installed program"""
+    """used by Digonto Suite's Uninstall button and the system's uninstall entry: remove one installed program"""
     rec = read_record()
     folder = rec.get("folder")
     if not folder:
@@ -384,7 +399,7 @@ def uninstall_one(slug):
 def program_file(target, slug):
     """what starts one program"""
     if MAC:
-        return os.path.join(target, "Contents", "MacOS", exe_name())
+        return os.path.join(target, "Contents", "MacOS", exe_name(target))
     if WIN:
         return os.path.join(target, (slug if slug != STUDIO else STUDIO) + ".exe")
     return os.path.join(target, STUDIO)
@@ -443,7 +458,7 @@ def refresh_desktop():
     quiet(["gtk-update-icon-cache", "-q", "-t", "-f", os.path.expanduser("~/.local/share/icons/hicolor")])
 
 
-# ---- macOS: every program is its own small .app in Applications that uses Digonto Studio's runtime
+# ---- macOS: every program is its own small .app in Applications that uses Digonto Suite's runtime
 LSREGISTER = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/"
               "Support/lsregister")
 
@@ -464,7 +479,7 @@ def _mac_add(target, folder, slug, c):
     os.makedirs(os.path.join(contents, "Resources"))
     # the program file is a copy of Studio's own starter, named after the program: the starter knows by its
     # name which program to open, and macOS shows this program's own icon and name in the Dock
-    shutil.copy2(os.path.join(target, "Contents", "MacOS", exe_name()), os.path.join(contents, "MacOS", c["name"]))
+    shutil.copy2(os.path.join(target, "Contents", "MacOS", exe_name(target)), os.path.join(contents, "MacOS", c["name"]))
     os.symlink(os.path.join(target, "Contents", "Frameworks"), os.path.join(contents, "Frameworks"))
     icns = os.path.join(apps_dir_of(target), slug, "assets", f"{slug}.icns")
     if os.path.isfile(icns):
@@ -686,7 +701,7 @@ def _linux_hide_setup():
 
 
 def pin_studio(folder):
-    """keep Digonto Studio in the Dock (macOS) or the dock's favourites (Ubuntu); Windows does not allow it"""
+    """keep Digonto Suite in the Dock (macOS) or the dock's favourites (Ubuntu); Windows does not allow it"""
     if MAC:
         path = studio_target(folder)
         if _dock_has(path):
