@@ -70,6 +70,13 @@ jobs:
             REQ="$REQ -r $f"
           done
           python -m pip install --require-hashes $REQ
+          # helpers that exist only as Intel/AMD files (ffmpeg): Windows 11 on ARM runs them through its built-in emulation
+          if [ "$RUNNER_OS" = "Windows" ] && [ "$RUNNER_ARCH" = "ARM64" ]; then
+            SP=$(python -c "import sysconfig;print(sysconfig.get_paths()['purelib'])")
+            for h in src/digonto-*/requirements-windows-arm64-x64helpers.txt; do
+              [ -f "$h" ] && python -m pip install --require-hashes --no-deps --only-binary=:all: --platform win_amd64 --upgrade --target "$SP" -r "$h"
+            done
+          fi
           python -m pip install pyinstaller==6.22.3
       - name: NSIS (packs the Windows setup .exe)
         if: runner.os == 'Windows'
