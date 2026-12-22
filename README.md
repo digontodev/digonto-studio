@@ -17,7 +17,7 @@ Get the newest version from the **[Releases page](https://github.com/digontodev/
 | macOS 13 or newer, Intel | `digonto-suite-macos-intel.dmg` |
 | Ubuntu 24.04+ / Debian 13+ (64-bit) | `digonto-suite-linux.deb` |
 | Ubuntu / Debian on ARM | `digonto-suite-linux-arm64.deb` |
-| Windows on ARM | `digonto-suite-windows-arm64.exe` (without SSH, PDF, Tools, Vector, DTF RIP, Sublimation for now) |
+| Windows on ARM | `digonto-suite-windows-arm64.exe` |
 
 - **Windows:** run the setup file. Windows may show "Windows protected your PC": click *More info* > *Run anyway* (the program is not signed yet).
 - **macOS:** open the .dmg and drag the program into Applications, then open it. The first time, macOS says it cannot verify the program (it is not signed with an Apple developer account yet): open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**, then open the program again. This is needed only once.

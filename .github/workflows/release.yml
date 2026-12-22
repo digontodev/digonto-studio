@@ -33,8 +33,7 @@ jobs:
           - os: ubuntu-24.04      # the Qt libraries need Ubuntu 24.04 / Debian 13 or newer
           - os: ubuntu-24.04-arm  # ARM Linux (DigontoOS on ARM, Raspberry Pi 5, ARM PCs)
           - os: windows-latest
-          - os: windows-11-arm    # Windows on ARM (Snapdragon PCs): only the programs whose libraries exist for it
-            apps: digonto-audio digonto-images digonto-mail digonto-notes digonto-player digonto-qr digonto-sheets digonto-slides digonto-video digonto-write
+          - os: windows-11-arm    # Windows on ARM (Snapdragon PCs)
           - os: macos-15          # Macs with an M chip (Apple silicon): native, no Rosetta (Apple ends Rosetta in macOS 28)
           - os: macos-15-intel    # Macs with an Intel chip
     runs-on: ${{ matrix.os }}
@@ -67,6 +66,7 @@ jobs:
           for d in src/digonto-*; do
             f=$d/requirements.txt
             if [ "$RUNNER_OS" = "macOS" ] && [ "$RUNNER_ARCH" = "X64" ] && [ -f $d/requirements-macos-intel.txt ]; then f=$d/requirements-macos-intel.txt; fi
+            if [ "$RUNNER_OS" = "Windows" ] && [ "$RUNNER_ARCH" = "ARM64" ] && [ -f $d/requirements-windows-arm64.txt ]; then f=$d/requirements-windows-arm64.txt; fi
             REQ="$REQ -r $f"
           done
           python -m pip install --require-hashes $REQ
@@ -132,7 +132,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           body: |
             Offline installers - no account, no internet needed.
-            - Windows 10/11: `-windows.exe` (Intel/AMD), `-windows-arm64.exe` (ARM, e.g. Snapdragon; without SSH, PDF, Tools, Vector, DTF RIP, Sublimation for now)
+            - Windows 10/11: `-windows.exe` (Intel/AMD), `-windows-arm64.exe` (ARM, e.g. Snapdragon)
             - macOS 13 or newer: `-macos-mchip.dmg` for Macs with an M chip, `-macos-intel.dmg` for Intel Macs
               First start: System Settings > Privacy & Security > Open Anyway (not signed by Apple yet).
             - Ubuntu 24.04+ / Debian 13+: `-linux.deb` (Intel/AMD), `-linux-arm64.deb` (ARM)
