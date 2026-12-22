@@ -21,8 +21,8 @@ Free and open source (AGPL-3.0-or-later), offline.
 
 ## Release
 Raise `version` in `digonto-app.json`, then Actions → Release (publish) or a `vX.Y.Z` tag.
-Assets: `digonto-studio-windows.exe`, `digonto-studio-macos-mchip.dmg`,
-`digonto-studio-macos-intel.dmg`, `digonto-studio-linux.deb`.
+Assets: `digonto-suite-windows.exe`, `digonto-suite-macos-mchip.dmg`,
+`digonto-suite-macos-intel.dmg`, `digonto-suite-linux.deb`.
 
 ## Rules
 Same as all Digonto apps: offline, light, few pinned dependencies, simple English, Windows + macOS + Linux,
