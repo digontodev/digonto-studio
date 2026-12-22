@@ -389,7 +389,7 @@ def build_exe(apps, slugs, pkg, frozen, outdir):
 
 
 
-# ---------------------------------------------------------------- Digonto Studio: our own installer on every system
+# ---------------------------------------------------------------- Digonto Suite: our own installer on every system
 INST = os.path.join(HERE, "installer")
 README = os.path.join(INST, "assets", "READ ME FIRST.txt")
 
@@ -407,10 +407,10 @@ def _bg_png(path, scale):
 
 def studio_dmg(apps, slugs, pkg, frozen, outdir):
     """macOS: a disk whose window (600 x 400, no toolbar) shows the horizon background, the
-    "Install Digonto Studio" icon and READ ME FIRST.txt; the icon opens our installer window"""
+    "Install Digonto Suite" icon and READ ME FIRST.txt; the icon opens our installer window"""
     build_dmg_plist(apps, slugs, pkg, frozen)
     work = os.path.dirname(frozen)
-    inst_app = os.path.join(work, "Install Digonto Studio.app")
+    inst_app = os.path.join(work, "Install Digonto Suite.app")
     shutil.rmtree(inst_app, ignore_errors=True)
     shutil.copytree(frozen, inst_app, symlinks=True)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", inst_app], check=False)
@@ -435,7 +435,7 @@ def studio_dmg(apps, slugs, pkg, frozen, outdir):
             show_icon_preview = False
             icon_size = 120
             text_size = 13
-            icon_locations = {{"Install Digonto Studio.app": (300, 125), "READ ME FIRST.txt": (530, 262)}}
+            icon_locations = {{"Install Digonto Suite.app": (300, 125), "READ ME FIRST.txt": (530, 262)}}
             """))
     main = apps[pkg]
     os.makedirs(outdir, exist_ok=True)
@@ -507,7 +507,7 @@ def build_dmg_plist(apps, slugs, pkg, frozen):
 
 
 def studio_exe(apps, slugs, pkg, frozen, outdir):
-    """Windows: one .exe that unpacks Digonto Studio to a temporary folder and opens our welcome window
+    """Windows: one .exe that unpacks Digonto Suite to a temporary folder and opens our welcome window
     (600 x 400, horizon background) - double-clicking the icon there opens the installer window"""
     main = apps[pkg]
     work = os.path.dirname(frozen)
@@ -546,7 +546,7 @@ def studio_exe(apps, slugs, pkg, frozen, outdir):
 
 
 def studio_deb(apps, slugs, pkg, frozen, outdir):
-    """Linux: the .deb puts Digonto Studio in /opt and adds one "Install Digonto" icon; that opens our welcome
+    """Linux: the .deb puts Digonto Suite in /opt and adds one "Install Digonto" icon; that opens our welcome
     window, and the installer window then gives every chosen program its own icon"""
     main = apps[pkg]
     ver = main["version"]

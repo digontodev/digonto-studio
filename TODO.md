@@ -1,4 +1,4 @@
-# To do - Digonto Studio
+# To do - Digonto Suite
 
 Updated 22 Dec 2026. Tick items off (`- [x]`) or remove them when done.
 

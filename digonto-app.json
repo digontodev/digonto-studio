@@ -1,7 +1,7 @@
 {
   "slug": "digonto-studio",
-  "name": "Digonto Studio",
-  "version": "3.2.2",
+  "name": "Digonto Suite",
+  "version": "3.3.0",
   "comment": "The installer for all Digonto programs: installs, updates or removes them all together",
   "entry": "digonto_studio.py",
   "files": [
@@ -21,7 +21,7 @@
   "desktop_icon": true,
   "bundle": true,
   "categories": "Graphics;Office;Utility;",
-  "keywords": "digonto;studio;installer;",
+  "keywords": "digonto;suite;studio;installer;",
   "wm_class": "digonto-studio",
   "mime": [],
   "legacy": {

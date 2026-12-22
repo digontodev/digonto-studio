@@ -1,14 +1,14 @@
-DIGONTO STUDIO - READ ME FIRST
-==============================
+DIGONTO SUITE - READ ME FIRST
+=============================
 
-Digonto Studio is a family of free programs: pictures, drawings, PDF, documents,
+Digonto Suite is a family of free programs: pictures, drawings, PDF, documents,
 spreadsheets, audio, video and more. They work completely offline: your files never
 leave your computer, and the programs never connect to the internet.
 
 HOW TO INSTALL
 --------------
-1. Double-click the Digonto Studio icon.
-2. Tick the programs you want. Digonto Studio is always installed.
+1. Double-click the Digonto Suite icon.
+2. Tick the programs you want. Digonto Suite is always installed.
 3. Click Install. When it says "All done", click OK, then Quit.
 
 macOS
@@ -16,7 +16,7 @@ macOS
 - The first time you open it, macOS may say it cannot verify the program
   (it is not signed by Apple yet). Open System Settings > Privacy & Security,
   scroll down and click "Open Anyway". This is needed only once.
-- After installing, eject the "Digonto Studio" disk in Finder.
+- After installing, eject the "Digonto Suite" disk in Finder.
 
 Windows
 -------
@@ -31,7 +31,7 @@ Ubuntu / Debian
 UPDATE, REPAIR, UNINSTALL
 -------------------------
 Open the setup again (a newer download for updates) and choose Update, Repair or
-Uninstall. You can also uninstall one program from its tile in Digonto Studio.
+Uninstall. You can also uninstall one program from its tile in Digonto Suite.
 Uninstalling never touches your own files.
 
 Free and open source (AGPL-3.0)   -   https://digonto.dev   -   digontodev@proton.me

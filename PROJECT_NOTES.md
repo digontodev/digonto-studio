@@ -1,8 +1,12 @@
-# PROJECT NOTES – Digonto Studio
+# PROJECT NOTES – Digonto Suite (was Digonto Studio)
 
-Updated 17 Dec 2026. Context and rules: [CONTEXT.md](CONTEXT.md).
+Updated 22 Dec 2026. Context and rules: [CONTEXT.md](CONTEXT.md).
 
 ## Status
+- **3.3.0:** renamed to **Digonto Suite** (Studio is only the installer). Visible name, windows, Mac .app and .dmg
+  are "Digonto Suite"; the repo, the slug `digonto-studio`, the Linux package and the download file names stay, so
+  updates and the digonto.dev links keep working. Macs: the new version removes the old "Digonto Studio.app".
+  New programs inside: Digonto Notes, Digonto Slides, Digonto Mail.
 - **3.2.0 (in PR):** Digonto Video added to the programs Studio installs.
 - **3.1.0 (in PR):** the old Studio program window (grid of all programs) is gone on every system. Opening Studio
   (Mac Applications, Windows `digonto-studio.exe`, Linux) always opens the installer: install, update or uninstall

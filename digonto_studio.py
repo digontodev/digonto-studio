@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Digonto Studio - only the installer for all Digonto programs (Windows, macOS, Linux).
+"""Digonto Suite - only the installer for all Digonto programs (Windows, macOS, Linux).
 
 There is no Studio program window any more: opening Studio always opens the installer, where the ticked
 programs are installed, updated or removed together. Every program has its own icon and is started from there.
@@ -9,7 +9,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_NAME = "Digonto Studio"
+APP_NAME = "Digonto Suite"
 VERSION = "3.2.2"
 
 

@@ -1,6 +1,6 @@
-# Contributing to Digonto Studio
+# Contributing to Digonto Suite
 
-Thank you for helping! Digonto Studio is part of the [Digonto](https://digonto.dev) programs: free, open source (AGPL-3.0) and fully offline.
+Thank you for helping! Digonto Suite is part of the [Digonto](https://digonto.dev) programs: free, open source (AGPL-3.0) and fully offline.
 
 ## Ground rules
 

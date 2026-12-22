@@ -118,7 +118,7 @@ def app_by_name():
 
 
 def setup_mode():
-    """the Mac package is called "Install Digonto Studio.app": opened from there, it is the installer"""
+    """the Mac package is called "Install Digonto Suite.app": opened from there, it is the installer"""
     if sys.platform != "darwin" or not getattr(sys, "frozen", False):
         return False
     bundle = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(sys.executable))))
@@ -143,7 +143,7 @@ def run_uninstall(slug):
             name = json.load(f)["name"]
     except (OSError, ValueError, KeyError):
         name = slug
-    what = "Digonto Studio and every Digonto program" if slug == "digonto-studio" else name
+    what = "Digonto Suite and every Digonto program" if slug == "digonto-studio" else name
     if "--yes" not in sys.argv and QMessageBox.question(
             None, "Uninstall", f"Remove {what} from this computer?\n\nYour own files are not touched.",
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:

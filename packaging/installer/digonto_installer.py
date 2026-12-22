@@ -1,4 +1,4 @@
-"""Digonto Studio installer window.
+"""Digonto Suite installer window.
 
 A small, phone-sized window: splash, Digonto header, an animated horizon strip, the list of programs with their
 sizes, a progress bar, the install folder, the language and the buttons Install / Update / Repair / Uninstall /
@@ -275,7 +275,7 @@ class Splash(QWidget):
             f.setWeight(QFont.DemiBold)          # semi-bold: softer than bold, still easy to read
             p.setFont(f)
             p.drawText(QRectF(0, h * 0.8, w, 30), Qt.AlignCenter,
-                       "See you soon" if self.setting else "Digonto Studio Setup")
+                       "See you soon" if self.setting else "Digonto Suite Setup")
 
 
 # --------------------------------------------------------------------------------------------------- the list --
@@ -363,7 +363,7 @@ class InstallerWindow(QWidget):
         self.backend = backend
         self.cancel_event = threading.Event()
         self.busy = False
-        self.setWindowTitle("Digonto Studio Setup")
+        self.setWindowTitle("Digonto Suite Setup")
         self.setFixedSize(WIDTH, HEIGHT)
         icon = asset("digonto-studio-256.png")
         if os.path.isfile(icon):
@@ -682,7 +682,7 @@ class WelcomeWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Digonto Studio")
+        self.setWindowTitle("Digonto Suite")
         self.setFixedSize(WELCOME_W, WELCOME_H)
         icon = asset("digonto-studio-256.png")
         self.icon = QPixmap(icon)
@@ -749,7 +749,7 @@ class WelcomeWindow(QWidget):
         f.setPointSizeF(10)
         p.setFont(f)
         p.setPen(QColor(255, 255, 255))
-        p.drawText(QRectF(0, r.bottom() + 8, self.width(), 18), Qt.AlignCenter, "Install Digonto Studio")
+        p.drawText(QRectF(0, r.bottom() + 8, self.width(), 18), Qt.AlignCenter, "Install Digonto Suite")
         self.paint_doc(p, self.readme_rect(), self.hover_doc)
 
     def mouseMoveEvent(self, e):
@@ -787,11 +787,13 @@ def render_background(path, scale=2):
 
 # --------------------------------------------------------------------------------------- a demo backend (test) --
 class DemoBackend:
-    NAMES = [("digonto-studio", "Digonto Studio", 62, True), ("digonto-images", "Digonto Images", 38, False),
+    NAMES = [("digonto-studio", "Digonto Suite", 62, True), ("digonto-images", "Digonto Images", 38, False),
              ("digonto-vector", "Digonto Vector", 34, False), ("digonto-pdf", "Digonto PDF", 41, False),
              ("digonto-write", "Digonto Write", 29, False), ("digonto-sheets", "Digonto Sheets", 27, False),
              ("digonto-audio", "Digonto Audio", 31, False), ("digonto-player", "Digonto Player", 26, False),
-             ("digonto-qr", "Digonto QR", 22, False),
+             ("digonto-qr", "Digonto QR", 22, False), ("digonto-video", "Digonto Video", 180, False),
+             ("digonto-notes", "Digonto Notes", 24, False), ("digonto-slides", "Digonto Slides", 30, False),
+             ("digonto-mail", "Digonto Mail", 26, False),
              ("digonto-tools", "Digonto Tools", 236, False), ("digonto-ssh", "Digonto SSH", 30, False),
              ("digonto-dtfrip", "Digonto DTFRIP", 44, False), ("digonto-sublimation", "Digonto Sublimation", 40, False)]
 

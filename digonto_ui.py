@@ -675,7 +675,7 @@ _HELP_QUICK = {
                 "Install, update or remove programs"],
                ["Click a tile to open that program in its own window.",
                 "Open file picks the right program by the file type. Recent files are in File > Open recent.",
-                "Exit closes only Studio; open programs keep running.",
+                "Exit closes only Suite; open programs keep running.",
                 "The Uninstall button on a tile removes one program. Your own files are never touched."]),
     "tools": ("Screenshots, phone screenshots, cropping, template matching and background removal.",
               ["Capture the screen, an area or one window", "Take screenshots from a phone (ADB)",

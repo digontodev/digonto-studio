@@ -1,4 +1,4 @@
-# Builds Digonto Studio WITH every Digonto program inside (one download, one runtime) on GitHub's own computers.
+# Builds Digonto Suite WITH every Digonto program inside (one download, one runtime) on GitHub's own computers.
 #   Linux .deb, macOS .dmg (M chip and Intel), Windows .exe - each opens the Digonto installer window (choose the programs).
 # The programs are taken from their own repositories (latest version of each).
 # Start it: on the Actions page press \"Run workflow\" and tick \"Publish\" (or push a tag like v2.9.0).
@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 env:
-  APPS: digonto-audio digonto-dtfrip digonto-images digonto-pdf digonto-player digonto-qr digonto-sheets digonto-ssh digonto-sublimation digonto-tools digonto-vector digonto-video digonto-write
+  APPS: digonto-audio digonto-dtfrip digonto-images digonto-mail digonto-notes digonto-pdf digonto-player digonto-qr digonto-sheets digonto-slides digonto-ssh digonto-sublimation digonto-tools digonto-vector digonto-video digonto-write
 
 jobs:
   build:
