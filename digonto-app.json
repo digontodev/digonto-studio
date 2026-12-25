@@ -1,7 +1,7 @@
 {
   "slug": "digonto-studio",
   "name": "Digonto Suite",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "comment": "The installer for all Digonto programs: installs, updates or removes them all together",
   "entry": "digonto_studio.py",
   "files": [
@@ -9,7 +9,9 @@
     "digonto_ui.py",
     "requirements.txt",
     "assets",
-    "README.txt"
+    "README.txt",
+    "digonto_i18n.py",
+    "i18n"
   ],
   "requirements": "requirements.txt",
   "check": "import PySide6.QtWidgets",
